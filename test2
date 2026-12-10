@@ -1,0 +1,196 @@
+#ITSTEP TEST2
+
+import os
+
+FILE_NAME = "students.txt" 
+GRADES = ["A", "B", "C", "D", "E", "F"]
+
+
+#P1. კლასები
+class Person:
+
+    def __init__(self, name):
+        self._name = name
+
+    def get_name(self):
+        return self._name
+
+    def get_info(self):
+        return "Name: " + self._name
+
+class Student(Person):
+
+    def __init__(self, name, roll_number, grade):
+        super().__init__(name)
+        self._roll_number = roll_number
+        self._grade = grade
+
+    def get_roll_number(self):
+        return self._roll_number
+
+    def get_grade(self):
+        return self._grade
+
+    def set_grade(self, new_grade):
+        self._grade = new_grade
+
+    def get_info(self):
+        return "Roll number: " + str(self._roll_number) + " | Name: " + self._name + " | Grade: " + self._grade
+
+    def to_line(self):
+        return self._name + ";" + str(self._roll_number) + ";" + self._grade
+
+class StudentManager:
+
+    def __init__(self):
+        self._students = []
+
+    def get_all(self):
+        return self._students
+
+    def add_student(self, student):
+        self._students.append(student)
+        self.save_to_file()
+
+    def find_student(self, roll_number):
+        for student in self._students:
+            if student.get_roll_number() == roll_number:
+                return student
+        return None
+
+    def update_grade(self, roll_number, new_grade):
+        student = self.find_student(roll_number)
+        if student is None:
+            return False
+        student.set_grade(new_grade)
+        self.save_to_file()
+        return True
+
+    def save_to_file(self):
+     with open(FILE_NAME, "w", encoding="utf-8") as file:
+        for student in self._students:
+            file.write(student.to_line() + "\n")
+
+    def load_from_file(self):
+     if not os.path.exists(FILE_NAME):
+        return
+
+     with open(FILE_NAME, "r", encoding="utf-8") as file:
+        for line in file:
+            parts = line.strip().split(";")
+            if len(parts) == 3:
+                student = Student(parts[0], int(parts[1]), parts[2])
+                self._students.append(student)
+
+#P2. ვალიდაცია
+
+def read_choice(allowed):
+    while True:
+        choice = input("Your choice: ").strip()
+        if choice in allowed:
+            return choice
+        print("Error: choose one of: " + ", ".join(allowed))
+
+def read_name():
+    while True:
+        name = input("Student name: ").strip()
+        if name != "" and name.replace(" ", "").isalpha():
+            return name
+        print("Error: name must contain only letters.")
+
+def read_roll_number():
+    while True:
+        raw = input("Roll number: ").strip()
+        if raw.isdigit() and int(raw) > 0:
+            return int(raw)
+        print("Error: roll number must be a positive whole number.")
+
+def read_grade():
+    while True:
+        grade = input("Grade (A, B, C, D, E, F): ").strip().upper()
+        if grade in GRADES:
+            return grade
+        print("Error: grade must be one of: " + ", ".join(GRADES))
+
+
+#P3.  მენიუს ფუნქციები
+
+manager = StudentManager()
+
+
+def add_student():
+    print("\n<<< Add student >>>")
+    name = read_name()
+    roll_number = read_roll_number()
+    if manager.find_student(roll_number) is not None:
+        print("Error: a student with this roll number already exists.")
+        return
+    grade = read_grade()
+    manager.add_student(Student(name, roll_number, grade))
+    print("Student added.")
+
+
+def show_all_students():
+    students = manager.get_all()
+    if len(students) == 0:
+        print("The list is empty.")
+        return
+    print("\n<<< All students >>>")
+    for student in students:
+        print(student.get_info())
+
+
+def search_student():
+    print("\n<<< Search student >>>")
+    roll_number = read_roll_number()
+    student = manager.find_student(roll_number)
+    if student is not None:
+        print("Student not found.")
+    else:
+        print(student.get_info())
+
+
+def update_grade():
+    print("\n<<< Update grade >>>")
+    roll_number = read_roll_number()
+    if manager.find_student(roll_number) is None:
+        print("Student not found.")
+        return
+    new_grade = read_grade()
+    manager.update_grade(roll_number, new_grade)
+    print("Grade updated.")
+
+
+# 4. მთავარი ნაწილი
+
+def main():
+
+    manager.load_from_file()
+
+    print(">" * 36)
+    print("     Student Management System")
+    print("<" * 36)
+
+    while True:
+        print("\n1. Add student")
+        print("2. Show all students")
+        print("3. Search student by roll number")
+        print("4. Update student grade")
+        print("0. Exit")
+        choice = read_choice(["1", "2", "3", "4", "0"])
+
+        if choice == "1":
+            add_student()
+        elif choice == "2":
+            show_all_students()
+        elif choice == "3":
+            search_student()
+        elif choice == "4":
+            update_grade()
+        else:
+            print("Bye bye!")
+            break
+
+
+# პროგრამის გაშვება
+main()

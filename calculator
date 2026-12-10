@@ -1,0 +1,65 @@
+# SC1 ITSTEP test1 - მარტივი კალკულატორი
+#კალკულატორის ფუნქცია მომხმარებლებს საშუალებას აძლევს შეასრულონ ძირითადი
+#არითმეტიკული მოქმედებები (+, -, *, /). მომხმარებლებს შეუძლიათ შეიყვანონ ორი რიცხვი და
+#შემდეგ აირჩიონ ოპერაცია შედეგის მისაღებად. კალკულატორი ასევე შეიცავს შეყვანის
+#ვალიდაციას არასწორი შეყვანების დასამუშავებლად
+# დაშვებული მოქმედებების სია (მასივი)
+
+OPERATIONS = ["+", "-", "*", "/"]
+
+
+def read_number(text):
+    while True:
+        raw = input(text).replace(",", ".")
+        try:
+            return float(raw)
+        except ValueError:
+            print("Error: enter a number, for example 12 or -3.5")
+
+def read_operation():
+    while True:
+        symbol = input("Operation (+, -, *, /): ").strip()
+        if symbol in OPERATIONS:
+            return symbol
+        print("Error: choose one of: + - * /")
+
+def calculate(a, symbol, b):
+    if symbol == "+":
+        return a + b
+    elif symbol == "-":
+        return a - b
+    elif symbol == "*":
+        return a * b
+    else:
+        if b == 0:
+            print("Error: division by zero is impossible.")
+            return None
+        return a / b
+
+
+def format_number(number):
+    number = round(number, 10)
+    if number == int(number):
+        return str(int(number))
+    return str(number)
+
+
+# მთავარი ნაწილი
+print(">" * 30)
+print("         Calculator")
+print("<" * 30)
+
+while True:
+    a = read_number("\nFirst number: ")
+    symbol = read_operation()
+    b = read_number("Second number: ")
+
+    result = calculate(a, symbol, b)
+    if result != None:
+        print("Result: " + format_number(a) + " " + symbol + " " + format_number(b) + " = " + format_number(result))
+
+    again = input("Continue? (y/n): ").strip().lower()
+    if again != "y":
+        print("Bye bye!")
+        break
+
